@@ -17,6 +17,10 @@ module NPU_CTRL_CFG_BEL #(
     (* FABulous, EXTERNAL *) output reg         NPU_SWAP_WEIGHTS,
     (* FABulous, EXTERNAL *) output reg         NPU_PSUM_SKEW_EN,
     (* FABulous, EXTERNAL *) output reg         NPU_COMPUTE_BANK_SWAP,
+    (* FABulous, EXTERNAL *) output reg         NPU_ACT_UNSIGNED,
+    (* FABulous, EXTERNAL *) output reg         NPU_WEIGHT_UNSIGNED,
+    (* FABulous, EXTERNAL *) output reg         NPU_ACT_INT4_EN,
+    (* FABulous, EXTERNAL *) output reg  [1:0]  NPU_PSUM_IN_SHIFT,
 
     // =========================================================================
     // Fabric Facing Pins (Switch Matrix Routing)
@@ -29,6 +33,10 @@ module NPU_CTRL_CFG_BEL #(
     input  wire        FAB_SWAP_WEIGHTS,
     input  wire        FAB_PSUM_SKEW_EN,
     input  wire        FAB_COMPUTE_BANK_SWAP,
+    input  wire        FAB_ACT_UNSIGNED,
+    input  wire        FAB_WEIGHT_UNSIGNED,
+    input  wire        FAB_ACT_INT4_EN,
+    input  wire [1:0]  FAB_PSUM_IN_SHIFT,
 
     // =========================================================================
     // Global User Clock (Dedicated Fabric Net)
@@ -59,6 +67,10 @@ module NPU_CTRL_CFG_BEL #(
         NPU_SWAP_WEIGHTS      <= FAB_SWAP_WEIGHTS;
         NPU_PSUM_SKEW_EN      <= active_skew_en;
         NPU_COMPUTE_BANK_SWAP <= FAB_COMPUTE_BANK_SWAP;
+        NPU_ACT_UNSIGNED      <= FAB_ACT_UNSIGNED;
+        NPU_WEIGHT_UNSIGNED   <= FAB_WEIGHT_UNSIGNED;
+        NPU_ACT_INT4_EN       <= FAB_ACT_INT4_EN;
+        NPU_PSUM_IN_SHIFT     <= FAB_PSUM_IN_SHIFT;
     end
 
 endmodule

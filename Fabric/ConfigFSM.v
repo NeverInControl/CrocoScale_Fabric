@@ -1,4 +1,4 @@
-`default_nettype none
+pushssad`default_nettype none
 
 module ConfigFSM #(
     parameter integer NumberOfRows = 16,
@@ -34,7 +34,7 @@ module ConfigFSM #(
     reg old_frame_strobe;
 
     assign fsm_state_o = state;
-    assign cfg_ready_o = (state != WAIT_STROBE);
+    assign cfg_ready_o = (state != WAIT_STROBE) && (old_reset == fsm_reset);
 
     always @(posedge CLK, negedge reset_n) begin : P_FSM
         if (!reset_n) begin

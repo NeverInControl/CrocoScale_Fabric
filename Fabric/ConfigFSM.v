@@ -15,22 +15,26 @@ module ConfigFSM #(
     output reg long_frame_strobe,
     output reg [RowSelectWidth-1:0] row_select,
     output wire [1:0] fsm_state_o,
-    output reg cfg_done_pulse_o
+    output reg cfg_done_pulse_o,
+    output wire cfg_ready_o
 );
 
     reg frame_strobe;
     reg [4:0] row_index;
 
-    localparam [1:0] UNSYNCED = 2'd0, SYNC_HEADER = 2'd1, WRITE_FRAME_DATA = 2'd2;
+    localparam [1:0] UNSYNCED         = 2'd0,
+                     SYNC_HEADER      = 2'd1,
+                     WRITE_FRAME_DATA = 2'd2,
+                     WAIT_STROBE      = 2'd3;
     localparam [31:0] SYNC_HEADER_PATTERN = 32'hFAB0_FAB1;
 
     reg [1:0] state;
     reg old_reset;
     reg frame_written_q;
-    reg desync_pending_q;
     reg old_frame_strobe;
 
     assign fsm_state_o = state;
+    assign cfg_ready_o = (state != WAIT_STROBE);
 
     always @(posedge CLK, negedge reset_n) begin : P_FSM
         if (!reset_n) begin
@@ -40,7 +44,6 @@ module ConfigFSM #(
             frame_address_register <= 0;
             frame_strobe           <= 1'b0;
             frame_written_q        <= 1'b0;
-            desync_pending_q       <= 1'b0;
             cfg_done_pulse_o       <= 1'b0;
         end else begin
             old_reset        <= fsm_reset;
@@ -50,24 +53,17 @@ module ConfigFSM #(
             // Configuration activates only after detecting the 32-bit sync pattern 0xFAB0_FAB1.
             // This allows the same bitfile to be used for UART or parallel config, with arbitrary
             // metadata in the header, provided the header is 4-byte padded.
-            if ((old_reset == 1'b0) && (fsm_reset == 1'b1)) begin
-                state            <= UNSYNCED;
-                row_index        <= 5'b00000;
-                frame_written_q  <= 1'b0;
-                desync_pending_q <= 1'b0;
+            if (old_reset != fsm_reset) begin
+                state           <= UNSYNCED;
+                row_index       <= 5'b00000;
+                frame_written_q <= 1'b0;
             end else begin
-                if (desync_pending_q && !frame_strobe && !old_frame_strobe) begin
-                    desync_pending_q <= 1'b0;
-                    cfg_done_pulse_o <= 1'b1;
-                end
-
                 case (state)
                     UNSYNCED: begin
                         if (write_strobe == 1'b1) begin
                             if (write_data == SYNC_HEADER_PATTERN) begin
-                                state            <= SYNC_HEADER;
-                                frame_written_q  <= 1'b0;
-                                desync_pending_q <= 1'b0;
+                                state           <= SYNC_HEADER;
+                                frame_written_q <= 1'b0;
                             end
                         end
                     end
@@ -77,11 +73,7 @@ module ConfigFSM #(
                                 state           <= UNSYNCED;
                                 frame_written_q <= 1'b0;
                                 if (frame_written_q) begin
-                                    if (!frame_strobe && !old_frame_strobe) begin
-                                        cfg_done_pulse_o <= 1'b1;
-                                    end else begin
-                                        desync_pending_q <= 1'b1;
-                                    end
+                                    cfg_done_pulse_o <= 1'b1;
                                 end
                             end else begin
                                 frame_address_register <= write_data;
@@ -97,8 +89,15 @@ module ConfigFSM #(
                             if (row_index == 5'd1) begin
                                 frame_strobe    <= 1'b1;
                                 frame_written_q <= 1'b1;
-                                state           <= SYNC_HEADER;
+                                state           <= WAIT_STROBE;
                             end
+                        end
+                    end
+                    WAIT_STROBE: begin
+                        // Hold FrameData and FAR frozen across setup, the 2-cycle
+                        // long_frame_strobe pulse, and 1-cycle post-strobe hold.
+                        if (!frame_strobe && !old_frame_strobe) begin
+                            state <= SYNC_HEADER;
                         end
                     end
                     default: begin
@@ -110,7 +109,7 @@ module ConfigFSM #(
     end
 
     always @(*) begin
-        if (write_strobe) begin
+        if (write_strobe && cfg_ready_o) begin
             row_select = row_index;
         end else begin
             row_select = {RowSelectWidth{1'b1}};

@@ -13,6 +13,7 @@ module eFPGA_Config #(
     // Parallel AXI configuration port
     input  wire [31:0]                SelfWriteData,
     input  wire                       SelfWriteStrobe,
+    output wire                       SelfWriteReady,
     // Clear strobes from Manager (GLOBAL_CLR)
     input  wire                       AxiCfgClr,
     input  wire                       UartCfgClr,
@@ -72,7 +73,8 @@ module eFPGA_Config #(
         .long_frame_strobe      (LongFrameStrobe),
         .row_select             (RowSelect),
         .fsm_state_o            (CfgFsmState),
-        .cfg_done_pulse_o       (cfg_done_pulse)
+        .cfg_done_pulse_o       (cfg_done_pulse),
+        .cfg_ready_o            (SelfWriteReady)
     );
 
     always @(posedge CLK, negedge resetn) begin : P_CfgStatus
@@ -104,7 +106,7 @@ module eFPGA_Config #(
         end
     end
 
-    wire fsm_active          = (CfgFsmState != 2'd0) || LongFrameStrobe;
+    wire fsm_active          = (CfgFsmState != 2'd0) || LongFrameStrobe || cfg_done_pulse;
     assign AxiCfgInProgress  = (!UART_ComActive) && ((fsm_active && !active_src_is_uart_q) || SelfWriteStrobe);
     assign UartCfgInProgress = UART_ComActive || (fsm_active && active_src_is_uart_q);
     assign CfgInProgressLED  = AxiCfgInProgress || UartCfgInProgress;

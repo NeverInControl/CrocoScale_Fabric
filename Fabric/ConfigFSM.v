@@ -1,4 +1,4 @@
-pushssad`default_nettype none
+`default_nettype none
 
 module ConfigFSM #(
     parameter integer NumberOfRows = 16,

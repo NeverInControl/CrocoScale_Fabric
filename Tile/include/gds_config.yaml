@@ -10,7 +10,7 @@ DESIGN_REPAIR_BUFFER_INPUT_PORTS: False
 DESIGN_REPAIR_BUFFER_OUTPUT_PORTS: False
 
 PL_TIMING_DRIVEN: False
-
+FABULOUS_DRT_TIMEOUT: 100000000000000000000000000000
 CLOCK_PERIOD: 20.0
 CLOCK_PORT: "UserCLK"
 
@@ -24,8 +24,9 @@ PDN_EXTEND_TO: "boundary"
 
 BOTTOM_MARGIN_MULT: 1
 TOP_MARGIN_MULT: 1
-LEFT_MARGIN_MULT: 6
-RIGHT_MARGIN_MULT: 6
+# PDN session 2026-10-28: 6 -> 3 to match FLUT51PSDM, so all tiles put their VPWR/VGND straps at 10.94 + 50k.
+LEFT_MARGIN_MULT: 3
+RIGHT_MARGIN_MULT: 3
 
 DIODE_ON_PORTS: "both"
 
@@ -48,7 +49,7 @@ pdk::sky130A:
 
 pdk::ihp-sg13g2:
   # Routing
-  RT_MAX_LAYER: TopMetal1
+  RT_MAX_LAYER: Metal4
 
   DIODE_CELL: "sg13g2_antennanp/A"
 
@@ -63,29 +64,26 @@ pdk::gf180mcuD:
 
 # Shared CMOS5L synthesis, small-latch views, placement and routing settings.
 pdk::ihp-sg13cmos5l:
-  DIODE_ON_PORTS: out
+  DIODE_ON_PORTS: both
   RUN_LINTER: false
   DPL_CELL_PADDING: 0
-  FABULOUS_DRT_TIMEOUT: 16000
+  #FABULOUS_DRT_TIMEOUT: 16000
   GPL_CELL_PADDING: 0
   SYNTH_STRATEGY: AREA 2
   PL_TARGET_DENSITY_PCT: 97
   PL_ROUTABILITY_DRIVEN: true
   FABULOUS_SYNTH_SCRIPT: dir::../../../include/cmos5l/synthesis.py
   OPENROAD_THREADS: 12
-  GRT_ANTENNA_REPAIR_MARGIN: 10
+  GRT_ANTENNA_REPAIR_MARGIN: 0
   CELL_LIBS:
     nom_typ_1p20V_25C:
     - pdk_dir::libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
-    - pdk_dir::libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_typ_1p2V_3p3V_25C.lib
     - dir::../../../include/cmos5l/konrads_cells/lib/kip_smallcells_tt_1p20V_25C-doiacuxuzprmzndo7odyhfnjje.lib
     nom_fast_1p32V_m40C:
     - pdk_dir::libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib
-    - pdk_dir::libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_fast_1p32V_3p6V_m40C.lib
     - dir::../../../include/cmos5l/konrads_cells/lib/kip_smallcells_ff_1p32V_m40C-qfdaiz9qxigwpf5ifmgypthmmw.lib
     nom_slow_1p08V_125C:
     - pdk_dir::libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib
-    - pdk_dir::libs.ref/sg13cmos5l_io/lib/sg13cmos5l_io_slow_1p08V_3p0V_125C.lib
     - dir::../../../include/cmos5l/konrads_cells/lib/kip_smallcells_ss_1p08V_125C-be98ciu9njdkxnjxp13rwwsrwc.lib
   CELL_LEFS:
   - pdk_dir::libs.ref/sg13cmos5l_stdcell/lef/sg13cmos5l_stdcell.lef
@@ -121,18 +119,22 @@ pdk::ihp-sg13cmos5l:
   GRT_ALLOW_CONGESTION: true
   RT_MIN_LAYER: Metal2
   RT_MAX_LAYER: Metal4
-  GRT_ANTENNA_REPAIR_ITERS: 10
+  GRT_ANTENNA_REPAIR_ITERS: 0
   DRT_ANTENNA_REPAIR_ITERS: 10
-  DRT_ANTENNA_REPAIR_MARGIN: 10
+  DRT_ANTENNA_REPAIR_MARGIN: 0
   DRT_OPT_ITERS: 64
   DRT_SAVE_DRC_REPORT_ITERS: 1
   DRT_SAVE_SNAPSHOTS: true
   DESIGN_REPAIR_BUFFER_INPUT_PORTS: false
   DESIGN_REPAIR_BUFFER_OUTPUT_PORTS: false
+  RSZ_DONT_TOUCH_RX: ".*clk_pass_buf.*|.*clk_leaf_buf.*"
   RUN_POST_GRT_DESIGN_REPAIR: false
   RUN_POST_GRT_RESIZER_TIMING: false
   PDN_MULTILAYER: false
   PDN_EXTEND_TO: boundary
+  PDN_HOFFSET: 19.016
+  PDN_HPITCH: 46.032
+  PDN_HSPACING: 4
   DIODE_CELL: sg13cmos5l_antennanp/A
   EXTRA_EXCLUDED_CELLS:
   - mux

@@ -1,4 +1,4 @@
-module S_term_RAM_IO
+module N_term_IO_W
     #(
 `ifdef EMULATION
         parameter [1503:0] Emulate_Bitstream=1504'b0,
@@ -7,15 +7,15 @@ module S_term_RAM_IO
         parameter FrameBitsPerRow=32
     )
     (
- //N
-        output  [3:0] N1BEG,        //TilePort({N} OUTPUT N1BEG[3:0])
-        output  [7:0] N2BEG,        //TilePort({N} OUTPUT N2BEG[7:0])
-        output  [7:0] N2BEGb,        //TilePort({N} OUTPUT N2BEGb[7:0])
-        output  [15:0] N4BEG,        //TilePort({N} OUTPUT N4BEG[3:0])
-        input  [3:0] S1END,        //TilePort({N} INPUT S1END[3:0])
-        input  [7:0] S2MID,        //TilePort({N} INPUT S2MID[7:0])
-        input  [7:0] S2END,        //TilePort({N} INPUT S2END[7:0])
-        input  [15:0] S4END,        //TilePort({N} INPUT S4END[3:0])
+ //S
+        input  [3:0] N1END,        //TilePort({S} INPUT N1END[3:0])
+        input  [7:0] N2MID,        //TilePort({S} INPUT N2MID[7:0])
+        input  [7:0] N2END,        //TilePort({S} INPUT N2END[7:0])
+        input  [15:0] N4END,        //TilePort({S} INPUT N4END[3:0])
+        output  [3:0] S1BEG,        //TilePort({S} OUTPUT S1BEG[3:0])
+        output  [7:0] S2BEG,        //TilePort({S} OUTPUT S2BEG[7:0])
+        output  [7:0] S2BEGb,        //TilePort({S} OUTPUT S2BEGb[7:0])
+        output  [15:0] S4BEG,        //TilePort({S} OUTPUT S4BEG[3:0])
     //Tile IO ports from BELs
         input  UserCLK,
         output  UserCLKo,
@@ -566,79 +566,79 @@ clk_buf inst_clk_buf (
 );
 
 
-S_term_RAM_IO_switch_matrix Inst_S_term_RAM_IO_switch_matrix (
-    .S1END0(S1END[0]),
-    .S1END1(S1END[1]),
-    .S1END2(S1END[2]),
-    .S1END3(S1END[3]),
-    .S2MID0(S2MID[0]),
-    .S2MID1(S2MID[1]),
-    .S2MID2(S2MID[2]),
-    .S2MID3(S2MID[3]),
-    .S2MID4(S2MID[4]),
-    .S2MID5(S2MID[5]),
-    .S2MID6(S2MID[6]),
-    .S2MID7(S2MID[7]),
-    .S2END0(S2END[0]),
-    .S2END1(S2END[1]),
-    .S2END2(S2END[2]),
-    .S2END3(S2END[3]),
-    .S2END4(S2END[4]),
-    .S2END5(S2END[5]),
-    .S2END6(S2END[6]),
-    .S2END7(S2END[7]),
-    .S4END0(S4END[0]),
-    .S4END1(S4END[1]),
-    .S4END2(S4END[2]),
-    .S4END3(S4END[3]),
-    .S4END4(S4END[4]),
-    .S4END5(S4END[5]),
-    .S4END6(S4END[6]),
-    .S4END7(S4END[7]),
-    .S4END8(S4END[8]),
-    .S4END9(S4END[9]),
-    .S4END10(S4END[10]),
-    .S4END11(S4END[11]),
-    .S4END12(S4END[12]),
-    .S4END13(S4END[13]),
-    .S4END14(S4END[14]),
-    .S4END15(S4END[15]),
-    .N1BEG0(N1BEG[0]),
-    .N1BEG1(N1BEG[1]),
-    .N1BEG2(N1BEG[2]),
-    .N1BEG3(N1BEG[3]),
-    .N2BEG0(N2BEG[0]),
-    .N2BEG1(N2BEG[1]),
-    .N2BEG2(N2BEG[2]),
-    .N2BEG3(N2BEG[3]),
-    .N2BEG4(N2BEG[4]),
-    .N2BEG5(N2BEG[5]),
-    .N2BEG6(N2BEG[6]),
-    .N2BEG7(N2BEG[7]),
-    .N2BEGb0(N2BEGb[0]),
-    .N2BEGb1(N2BEGb[1]),
-    .N2BEGb2(N2BEGb[2]),
-    .N2BEGb3(N2BEGb[3]),
-    .N2BEGb4(N2BEGb[4]),
-    .N2BEGb5(N2BEGb[5]),
-    .N2BEGb6(N2BEGb[6]),
-    .N2BEGb7(N2BEGb[7]),
-    .N4BEG0(N4BEG[0]),
-    .N4BEG1(N4BEG[1]),
-    .N4BEG2(N4BEG[2]),
-    .N4BEG3(N4BEG[3]),
-    .N4BEG4(N4BEG[4]),
-    .N4BEG5(N4BEG[5]),
-    .N4BEG6(N4BEG[6]),
-    .N4BEG7(N4BEG[7]),
-    .N4BEG8(N4BEG[8]),
-    .N4BEG9(N4BEG[9]),
-    .N4BEG10(N4BEG[10]),
-    .N4BEG11(N4BEG[11]),
-    .N4BEG12(N4BEG[12]),
-    .N4BEG13(N4BEG[13]),
-    .N4BEG14(N4BEG[14]),
-    .N4BEG15(N4BEG[15])
+N_term_IO_W_switch_matrix Inst_N_term_IO_W_switch_matrix (
+    .N1END0(N1END[0]),
+    .N1END1(N1END[1]),
+    .N1END2(N1END[2]),
+    .N1END3(N1END[3]),
+    .N2MID0(N2MID[0]),
+    .N2MID1(N2MID[1]),
+    .N2MID2(N2MID[2]),
+    .N2MID3(N2MID[3]),
+    .N2MID4(N2MID[4]),
+    .N2MID5(N2MID[5]),
+    .N2MID6(N2MID[6]),
+    .N2MID7(N2MID[7]),
+    .N2END0(N2END[0]),
+    .N2END1(N2END[1]),
+    .N2END2(N2END[2]),
+    .N2END3(N2END[3]),
+    .N2END4(N2END[4]),
+    .N2END5(N2END[5]),
+    .N2END6(N2END[6]),
+    .N2END7(N2END[7]),
+    .N4END0(N4END[0]),
+    .N4END1(N4END[1]),
+    .N4END2(N4END[2]),
+    .N4END3(N4END[3]),
+    .N4END4(N4END[4]),
+    .N4END5(N4END[5]),
+    .N4END6(N4END[6]),
+    .N4END7(N4END[7]),
+    .N4END8(N4END[8]),
+    .N4END9(N4END[9]),
+    .N4END10(N4END[10]),
+    .N4END11(N4END[11]),
+    .N4END12(N4END[12]),
+    .N4END13(N4END[13]),
+    .N4END14(N4END[14]),
+    .N4END15(N4END[15]),
+    .S1BEG0(S1BEG[0]),
+    .S1BEG1(S1BEG[1]),
+    .S1BEG2(S1BEG[2]),
+    .S1BEG3(S1BEG[3]),
+    .S2BEG0(S2BEG[0]),
+    .S2BEG1(S2BEG[1]),
+    .S2BEG2(S2BEG[2]),
+    .S2BEG3(S2BEG[3]),
+    .S2BEG4(S2BEG[4]),
+    .S2BEG5(S2BEG[5]),
+    .S2BEG6(S2BEG[6]),
+    .S2BEG7(S2BEG[7]),
+    .S2BEGb0(S2BEGb[0]),
+    .S2BEGb1(S2BEGb[1]),
+    .S2BEGb2(S2BEGb[2]),
+    .S2BEGb3(S2BEGb[3]),
+    .S2BEGb4(S2BEGb[4]),
+    .S2BEGb5(S2BEGb[5]),
+    .S2BEGb6(S2BEGb[6]),
+    .S2BEGb7(S2BEGb[7]),
+    .S4BEG0(S4BEG[0]),
+    .S4BEG1(S4BEG[1]),
+    .S4BEG2(S4BEG[2]),
+    .S4BEG3(S4BEG[3]),
+    .S4BEG4(S4BEG[4]),
+    .S4BEG5(S4BEG[5]),
+    .S4BEG6(S4BEG[6]),
+    .S4BEG7(S4BEG[7]),
+    .S4BEG8(S4BEG[8]),
+    .S4BEG9(S4BEG[9]),
+    .S4BEG10(S4BEG[10]),
+    .S4BEG11(S4BEG[11]),
+    .S4BEG12(S4BEG[12]),
+    .S4BEG13(S4BEG[13]),
+    .S4BEG14(S4BEG[14]),
+    .S4BEG15(S4BEG[15])
 );
 
 endmodule

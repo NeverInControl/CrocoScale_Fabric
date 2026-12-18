@@ -1,4 +1,4 @@
-DIE_AREA: [0, 0, 246, 245]
+DIE_AREA: [0, 0, 110.4, 75]
 
 pdk::gf180mcuD:
   DIE_AREA: [0, 0, 320, 250]

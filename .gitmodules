@@ -1,3 +1,4 @@
 [submodule "Tile/FLUT51PSDM"]
 	path = Tile/FLUT51PSDM
 	url = https://github.com/hausdinge/FABulous-FLUT51PSDM-LIB.git
+	branch = main

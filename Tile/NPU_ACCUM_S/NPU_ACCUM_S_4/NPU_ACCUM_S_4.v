@@ -5,23 +5,23 @@ module NPU_ACCUM_S_4
 `endif
         parameter MaxFramesPerCol=20,
         parameter FrameBitsPerRow=32,
-        parameter NoConfigBits=6
+        parameter NoConfigBits=8
     )
     (
  //N
+        output  [0:0] Co,        //TilePort({N} OUTPUT Co[0:0])
         output  [3:0] N1BEG,        //TilePort({N} OUTPUT N1BEG[3:0])
         output  [7:0] N2BEG,        //TilePort({N} OUTPUT N2BEG[7:0])
         output  [7:0] N2BEGb,        //TilePort({N} OUTPUT N2BEGb[7:0])
         output  [15:0] N4BEG,        //TilePort({N} OUTPUT N4BEG[3:0])
         output  [15:0] NN4BEG,        //TilePort({N} OUTPUT NN4BEG[3:0])
-        output  [0:0] Co,        //TilePort({N} OUTPUT Co[0:0])
         input  [3:0] S1END,        //TilePort({N} INPUT S1END[3:0])
         input  [7:0] S2MID,        //TilePort({N} INPUT S2MID[7:0])
         input  [7:0] S2END,        //TilePort({N} INPUT S2END[7:0])
         input  [15:0] S4END,        //TilePort({N} INPUT S4END[3:0])
         input  [15:0] SS4END,        //TilePort({N} INPUT SS4END[3:0])
     //SJUMP ports (supertile BEL interface)
-        output  [3-1:0] BASE_TO_TOP,
+        output  [4-1:0] BASE_TO_TOP,
     //Tile IO ports from BELs
         input  UserCLK,
         output  UserCLKo,
@@ -642,6 +642,7 @@ NPU_ACCUM_S_4_switch_matrix Inst_NPU_ACCUM_S_4_switch_matrix (
     .SS4END13(SS4END[13]),
     .SS4END14(SS4END[14]),
     .SS4END15(SS4END[15]),
+    .Co0(Co[0]),
     .N1BEG0(N1BEG[0]),
     .N1BEG1(N1BEG[1]),
     .N1BEG2(N1BEG[2]),
@@ -694,12 +695,12 @@ NPU_ACCUM_S_4_switch_matrix Inst_NPU_ACCUM_S_4_switch_matrix (
     .NN4BEG13(NN4BEG[13]),
     .NN4BEG14(NN4BEG[14]),
     .NN4BEG15(NN4BEG[15]),
-    .Co0(Co[0]),
     .BASE_TO_TOP0(BASE_TO_TOP[0]),
     .BASE_TO_TOP1(BASE_TO_TOP[1]),
     .BASE_TO_TOP2(BASE_TO_TOP[2]),
-    .ConfigBits(ConfigBits[6-1:0]),
-    .ConfigBits_N(ConfigBits_N[6-1:0])
+    .BASE_TO_TOP3(BASE_TO_TOP[3]),
+    .ConfigBits(ConfigBits[8-1:0]),
+    .ConfigBits_N(ConfigBits_N[8-1:0])
 );
 
 endmodule

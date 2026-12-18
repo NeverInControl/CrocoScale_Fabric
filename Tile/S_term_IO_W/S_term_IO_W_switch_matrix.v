@@ -1,5 +1,5 @@
  // NumberOfConfigBits: 0
-module S_term_RAM_IO_switch_matrix
+module S_term_IO_W_switch_matrix
     (
         input  S1END0,
         input  S1END1,

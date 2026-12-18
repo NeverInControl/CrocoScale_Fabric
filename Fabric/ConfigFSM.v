@@ -22,10 +22,11 @@ module ConfigFSM #(
     reg frame_strobe;
     reg [4:0] row_index;
 
-    localparam [1:0] UNSYNCED         = 2'd0,
-                     SYNC_HEADER      = 2'd1,
-                     WRITE_FRAME_DATA = 2'd2,
-                     WAIT_STROBE      = 2'd3;
+    localparam [1:0]
+        UNSYNCED         = 2'd0,
+        SYNC_HEADER      = 2'd1,
+        WRITE_FRAME_DATA = 2'd2,
+        WAIT_STROBE      = 2'd3;
     localparam [31:0] SYNC_HEADER_PATTERN = 32'hFAB0_FAB1;
 
     reg [1:0] state;
@@ -34,6 +35,8 @@ module ConfigFSM #(
     reg old_frame_strobe;
 
     assign fsm_state_o = state;
+    // Not ready on an fsm_reset edge either: that cycle takes the reset branch and
+    // drops write_data, e.g. the first AXI word after the UART hands the bus back.
     assign cfg_ready_o = (state != WAIT_STROBE) && (old_reset == fsm_reset);
 
     always @(posedge CLK, negedge reset_n) begin : P_FSM
